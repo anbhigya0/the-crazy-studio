@@ -12,7 +12,7 @@ First module: **Question to Reel** (in progress).
 | W2 | Voice note (record/upload/type) → clipping settings (offline rules, optional Claude) | Done — live Claude + Hindi voice test pending |
 | W3 | Automatic question detection and timestamps (offline cues, optional Claude) | Done — real Hindi lecture test pending |
 | W4 | Review screen (per-clip preview, approve/reject, drag or nudge boundaries) | Done — phone touch test pending |
-| W5 | Export All: 1080×1920 MP4s + Premiere XML | |
+| W5 | Export All: 1080×1920 MP4s (blurred fill, pause cuts, GPU or CPU encoder) + Premiere XML + clips.json, folder or ZIP | Done — Premiere import + folder save pending |
 
 ## Browsers
 
@@ -49,7 +49,7 @@ src/
   settings/       clip settings schema, offline Hindi/Hinglish/English rule parser, optional Claude interpreter
   analysis/       question detection (spoken cues or Claude), intro/ending, clip boundaries, padding, pauses, limits
   project/        projects saved in the browser (IndexedDB)
-  export/         timeline model shared by the MP4 and Premiere XML exporters
+  export/         timeline model, MP4 rendering in a worker (Mediabunny + WebCodecs), Premiere xmeml, folder/ZIP saving
   modules/question-to-reel/   the workflow screens
 ```
 

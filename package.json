@@ -15,6 +15,8 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^1.15.0",
     "@huggingface/transformers": "^4.3.2",
+    "@mediabunny/aac-encoder": "^1.66.5",
+    "fflate": "^0.8.3",
     "mediabunny": "^1.66.5",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

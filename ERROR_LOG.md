@@ -7,6 +7,22 @@ Status: **Fixed** · **Workaround** · **Open** · **Note** (decision or risk, n
 
 ---
 
+## W5 — Export All: MP4s + Premiere XML (2026-12-01)
+
+Tested in Chrome 158 (RTX 3050 via hardware encoder) with ZIP output, files checked with FFmpeg 9 / ffprobe:
+- **5 clips, 9:16:** 22 s in total (≈ 4 s per 20 s clip). Every file H.264 1080×1920 30 fps + AAC 48 kHz stereo, audio and video both start at 0, lengths match the clips (e.g. 21.29 s vs 21.27 s).
+- **Audio position:** loudness-envelope correlation against the source → every clip starts exactly where planned (0 ms offset, correlation 1.0).
+- **Pauses removed + square 1:1:** Q1 made of 3 ranges = 20.07 s (expected 20.06 s); the second range lines up with the source at 0 ms; the burnt-in source timer shows 00:00:15.567 at clip time 5 s (expected ≈ 15.54) → video stays in sync after cuts.
+- **Frame:** whole 16:9 frame visible, blurred and darkened copy fills the rest.
+- **Premiere XML:** parses with a strict XML parser (DTD on): xmeml v4, 1080×1080 sequence, 5 video + 5 audio clipitems back to back, 5 markers.
+- **Cancel** during clip 2: stopped in 61 ms; the finished clip was still delivered with the XML.
+
+**Not yet tested:** saving into a folder (needs a click in the folder picker), the CPU-encoder fallback path, Firefox's WebAssembly AAC encoder, Safari/phones, importing the XML into Premiere Pro itself, and a long real lecture.
+
+No errors were found in this phase's browser tests; one unit-test expectation was off by one pixel of rounding (−1166.5 → −1166) and the test was corrected, not the code.
+
+---
+
 ## W4 — Review: approve, reject, adjust (2026-12-01)
 
 Tested in Chrome 158 with real mouse and keyboard input (CDP `Input.dispatch*`) on the 5-question test lecture:

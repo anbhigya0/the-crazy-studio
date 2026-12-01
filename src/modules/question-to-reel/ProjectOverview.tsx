@@ -8,6 +8,7 @@ import type { OpenState } from './QuestionToReel'
 import TranscribeStep from './TranscribeStep'
 import VoiceNoteStep from './VoiceNoteStep'
 import AnalyseStep from './AnalyseStep'
+import ExportStep from './ExportStep'
 import type { Range } from '../../analysis/types'
 import { useRangePlayer } from '../../lib/useRangePlayer'
 
@@ -113,7 +114,7 @@ export default function ProjectOverview({ open, db, onClose }: Props) {
 
       <AnalyseStep project={project} file={file} db={db} onProjectChange={setProject} onPlayClip={playClip} playingId={playingId} />
 
-      <p className="muted next">Next step: Export All, one MP4 per approved question plus a Premiere XML (coming in W5).</p>
+      <ExportStep project={project} file={file} />
     </div>
   )
 }

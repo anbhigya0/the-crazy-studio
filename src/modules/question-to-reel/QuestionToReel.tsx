@@ -9,7 +9,7 @@ const STEPS = [
   { label: 'Voice note', phase: '' },
   { label: 'Analyse', phase: '' },
   { label: 'Review clips', phase: '' },
-  { label: 'Export all', phase: 'W5' }
+  { label: 'Export all', phase: '' }
 ]
 
 export interface OpenState {
