@@ -1,0 +1,120 @@
+# Error Log
+
+Every error hit while building THE CRAZY STUDIO, what caused it and how it was fixed.
+Newest entries at the top of each phase.
+
+Status: **Fixed** · **Workaround** · **Open** · **Note** (decision or risk, not a failure)
+
+---
+
+## W0 — Website foundation (2026-12-01)
+
+The project switched from an Electron desktop app to a website that runs entirely in the browser.
+Entries E-001…E-013 below belong to the desktop version (kept on the `desktop-electron` branch); file paths in them refer to that branch.
+
+### W-006 · Note · Dev server served a stale module after several quick edits
+- **Symptom:** `ReferenceError: objectUrlFor is not defined` in `ProjectOverview`, although the file on disk imported it; Vite's dev transform had dropped the new imports.
+- **Fix:** restarting the dev server. Dev-only; the production build (`npm run build`) was unaffected. If a "not defined" error contradicts the source, restart `npm run dev` first.
+
+### W-005 · Fixed · `ERR_FILE_NOT_FOUND` from the video preview
+- **Cause:** the preview's blob URL was revoked in a React effect cleanup; React dev mode runs effects twice, so the player was still loading a revoked URL.
+- **Fix:** one blob URL per file (`src/media/objectUrl.ts`), released only after the player is detached when the project is closed. Chrome and Edge runs now show no console errors.
+
+### W-004 · Fixed · An open tab blocked the project database from being upgraded or reset
+- **Found by:** the browser test (`deleteDatabase` never completed while the app was open).
+- **Fix:** the app closes its IndexedDB connection on `versionchange` and reconnects on next use (`src/project/projectDb.ts`); covered by a unit test. Matters when a new version of the site changes the database.
+
+### W-003 · Note · Browser tests stalled in background windows
+- **Cause:** Chrome throttles timers in windows that are not in front (a 4 s wait took 22 s).
+- **Fix (tests only):** test browsers start with `--disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows`.
+- **Product impact:** the same throttling will slow real processing if the user switches tabs — later phases must run heavy work in Web Workers and warn the user (phones already get a "keep the screen on" note).
+
+### W-002 · Workaround · WebGPU uses the Intel GPU even on a laptop with an NVIDIA RTX 3050
+- **Seen in:** Chrome 158 and Edge 158 on this PC — `requestAdapter({ powerPreference: 'high-performance' })` still returned the Intel Iris Xe (gen-12lp).
+- **Cause:** on Windows the browser runs on the GPU Windows assigns it; the page cannot switch.
+- **Workaround:** the Device check tells Windows users with an Intel adapter how to set the browser to “High performance” (Settings → System → Display → Graphics). The app still requests the high-performance adapter where the browser honours it.
+
+### W-001 · Note · Browser support is uneven (checked 2026-12-01)
+- Firefox: no AAC encoding in WebCodecs → WebAssembly AAC encoder planned.
+- Firefox for Android: no WebCodecs, WebGPU behind a flag → slowest fallback path.
+- Safari 26 (macOS/iOS): WebCodecs and WebGPU available; not testable from this Windows PC — needs the user's devices.
+- The Device check page reports each device's tier so real devices can be verified once the site is online.
+
+---
+
+## Desktop Phase 0 — Foundation (Electron, superseded)
+
+### E-013 · Fixed · `tsconfig.node.json` saved with a UTF-8 BOM
+- **When:** 2026-12-01, renaming the Vitest config with a PowerShell `Set-Content -Encoding utf8` rewrite.
+- **Cause:** Windows PowerShell 5.1 writes UTF-8 *with* BOM.
+- **Fix:** stripped the BOM; scanned all project text files — none other has one. Rule: never rewrite project files with `Set-Content`.
+
+### E-012 · Fixed · Second app instance started without DevTools / "Unable to move the cache: Access is denied"
+- **When:** 2026-12-01, relaunching the app during testing.
+- **Cause:** an earlier Electron process was stuck while exiting (~15 s, `taskkill` reported "no running instance") and still held the profile folder; the new instance could not create its cache.
+- **Fix:** the app now takes a single-instance lock (`src/main/index.ts`): a second launch exits and focuses the existing window. Verified: second launch exits with code 0, one main process remains.
+
+### E-011 · Workaround · Smart App Control blocked Rolldown's native module during build
+- **When:** 2026-12-01 17:17, `npm run build`.
+- **Message:** `An Application Control policy has blocked this file … rolldown-binding.win32-x64-msvc.node` (CodeIntegrity event 3077).
+- **Effect:** transient, like E-004; the same build succeeded on retry a minute later. If it repeats, retry the build.
+
+### E-010 · Fixed · Seeking in the preview took up to 7–9 s
+- **When:** 2026-12-01, end-to-end test on a 12-min 1080p video (seek to 10:00 took 7,134 ms).
+- **Attempts:**
+  1. Node `createReadStream` to end-of-file per range request → stalls of 5–9 s; abandoned requests kept reading.
+  2. Capping each range response at 4 MB → Chromium aborted the first chunk and never loaded metadata.
+  3. `net.fetch` on a `file://` URL → ignores `Range`, returned the whole 360 MB (7.6 s to load metadata).
+- **Fix:** a pull-based `ReadableStream` that reads 256 KB only when the player asks and closes the file on cancel (`src/main/media/mediaProtocol.ts`).
+- **Result:** metadata 18–192 ms; seek to 10:00 = 227 ms. Seeks on a 2-s-keyframe video: 4–52 ms; on the 8.3-s-keyframe test file: 30–340 ms.
+- **Also found:** part of the slow numbers was the test itself — Chromium throttles decoding for a `<video>` that is not on the page. The app's preview player is on the page.
+
+### E-009 · Fixed · `fetch()` to `studio-media://` blocked by CORS
+- **When:** 2026-12-01, end-to-end test.
+- **Cause:** the page loads from `file://`; Chromium blocks cross-origin fetches to custom schemes unless the scheme is `corsEnabled`. The CSP also had no `connect-src` for it.
+- **Fix:** registered the scheme with `corsEnabled`, added `Access-Control-Allow-Origin` and `connect-src studio-media:`. Access stays limited by the per-file random token.
+
+### E-008 · Fixed · A job cancelled before it started never finished
+- **When:** 2026-12-01, found by a unit test.
+- **Cause:** the job body only listened for the abort signal once it ran; cancelling in between left it waiting forever.
+- **Fix:** the job runner checks the signal before starting the work (`src/main/jobs/jobRunner.ts`); covered by a test.
+
+### E-007 · Note · ffprobe-static ships a 2018 ffprobe
+- **When:** 2026-12-01, installing `ffprobe-static@3.1.0` to read video info.
+- **Problem:** the package contains ffprobe **4.0.2 (2018)** while the bundled FFmpeg is **6.1.1**, and it installs binaries for every OS (~350 MB in `node_modules`). An old prober can misread newer codecs/containers.
+- **Fix:** uninstalled it. Video info is read by parsing `ffmpeg -i` output from the bundled FFmpeg 6.1.1 (`src/main/media/probe.ts`), covered by unit tests with real FFmpeg output.
+
+---
+
+## Initial setup (before Phase 0)
+
+### E-006 · Note · npm warns about unapproved install scripts
+- **When:** 2026-12-01, `npm install`.
+- **Message:** `install scripts not yet covered by allowScripts: ffmpeg-static, electron-winstaller`.
+- **Effect:** warning only; the scripts ran (`ffmpeg.exe` was downloaded). No change made.
+- **Watch:** if a future npm version blocks unapproved scripts, a fresh clone will be missing `ffmpeg.exe`. Fix then with `npm install-scripts approve ffmpeg-static electron-winstaller`.
+
+### E-005 · Fixed · Encoder detection reported NVENC as "Not available"
+- **When:** 2026-12-01, first app launch.
+- **Cause:** the file was written through a Bash heredoc, which turned `\\s` into `\s`; inside a JS template string that becomes a plain `s`, so the regex searched for `sh264_nvencs`.
+- **Fix:** replaced the regex with token parsing of `ffmpeg -encoders` (`src/main/ffmpeg/hardware.ts`). Rule adopted: source files are written with the editor tools, not shell heredocs.
+
+### E-004 · Workaround · Windows Smart App Control blocked Electron (`spawn UNKNOWN`)
+- **When:** 2026-12-01, first `electron-vite preview`.
+- **Cause:** Smart App Control blocked the newly downloaded `electron.exe` when launched by `node.exe` (CodeIntegrity event 3077).
+- **Effect:** one-time; after Windows checked the binary's signature/reputation, launching through Node worked.
+- **Watch:** other PCs may see the same on the first run of a fresh `node_modules`.
+
+### E-003 · Fixed · `Error: Electron uninstall`
+- **When:** 2026-12-01, first `electron-vite preview`.
+- **Cause:** Electron 45 downloads its binary lazily; it had not been downloaded yet.
+- **Fix:** ran `node node_modules/electron/install.js`.
+
+### E-002 · Fixed · TS2882 cannot find module `./styles.css`
+- **When:** 2026-12-01, first `npm run build`.
+- **Cause:** TypeScript had no type declaration for CSS imports.
+- **Fix:** added `src/renderer/src/env.d.ts` with `/// <reference types="vite/client" />`.
+
+### E-001 · Note · `npm audit` reports 6 moderate advisories
+- **When:** 2026-12-01, installing build tooling.
+- **Effect:** in dev/build dependencies only; not investigated yet. `npm audit fix` deliberately not run.

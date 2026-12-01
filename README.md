@@ -1,38 +1,54 @@
 # THE CRAZY STUDIO
 
-A local-first Windows desktop studio for making short-form video. Module 1 is the **Question to Reel Generator**.
+A website that turns a teacher's question-by-question video into one reel per question.
+Everything runs **inside the viewer's browser, on their own device** — videos are never uploaded.
 
-- Every PC renders its own videos with a bundled FFmpeg. Nothing goes to a server.
-- On startup the app tests which encoder works on this PC (NVIDIA NVENC, AMD AMF, Intel Quick Sync, or CPU x264) and uses the best one.
-- AI is optional. The app works fully without an API key.
-- Exports: MP4 and Premiere Pro compatible XML (Final Cut Pro 7 XML).
+First module: **Question to Reel** (in progress).
 
-## Stack
+| Phase | What | Status |
+|---|---|---|
+| W0 | Website, device check, open video + preview, saved projects | Done |
+| W1 | Speech-to-text (Whisper in the browser, GPU or CPU) | Next |
+| W2 | Voice note (record/upload) → clipping settings | |
+| W3 | Automatic question detection and timestamps | |
+| W4 | Review screen (preview, approve/reject, adjust) | |
+| W5 | Export All: 1080×1920 MP4s + Premiere XML | |
 
-Electron + React + TypeScript, built with electron-vite; installers built with electron-builder.
+## Browsers
 
-## Commands
+Chrome, Edge, Firefox and Safari on computers and phones. The app checks each device and picks the
+fastest method it supports (open **Device check** in the site to see the result and copy a report).
 
-| Command | What it does |
+| Speed level | When |
 |---|---|
-| `npm run dev` | Start the app with hot reload |
-| `npm run typecheck` | Type-check main, preload and renderer |
-| `npm run build` | Type-check and build into `out/` |
-| `npm run dist:dir` | Build an unpacked Windows app in `dist/` |
-| `npm run dist:win` | Build the Windows installer in `dist/` |
+| Fast | WebGPU + hardware video encoder (most recent desktop Chrome/Edge/Safari) |
+| Normal | Works fully, some steps on the CPU |
+| Fallback | No WebCodecs (e.g. Firefox on Android): WebAssembly, much slower |
+
+## Develop
+
+```
+npm install
+npm run dev        # http://localhost:5173
+npm test           # unit tests
+npm run build      # type-check + production build into dist/
+```
+
+## Deploy
+
+`.github/workflows/deploy.yml` publishes `dist/` to GitHub Pages on every push to `main`
+(repo Settings → Pages → Source: GitHub Actions).
 
 ## Layout
 
 ```
 src/
-  main/                 Electron main process (Node)
-    ffmpeg/             Bundled FFmpeg path, runner, hardware/encoder detection
-    render/             Encoder arguments per GPU vendor and quality
-    export/             Timeline model, MP4 exporter, Premiere XML exporter
-    ai/                 Optional AI provider interface (default: none)
-    modules/question-to-reel/
-  preload/              Safe bridge exposed to the UI as window.studio
-  renderer/             React UI
-    src/modules/question-to-reel/
-  shared/               Types and IPC channel names used on both sides
+  capabilities/   device check: what this browser can do, and which speed level to use
+  media/          reading video info (Mediabunny), picking files, blob URLs
+  project/        projects saved in the browser (IndexedDB)
+  export/         timeline model shared by the MP4 and Premiere XML exporters
+  modules/question-to-reel/   the workflow screens
 ```
+
+The earlier Electron desktop version is kept on the `desktop-electron` branch.
+Errors and fixes are recorded in [ERROR_LOG.md](ERROR_LOG.md).
