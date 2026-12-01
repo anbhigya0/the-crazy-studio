@@ -7,6 +7,35 @@ Status: **Fixed** · **Workaround** · **Open** · **Note** (decision or risk, n
 
 ---
 
+## W3 — Automatic question detection (2026-12-01)
+
+Results:
+- **English test lecture (2:06, 5 questions, real Whisper output in Chrome):** all 5 found; starts 0:11 / 0:33 / 0:55 / 1:15 / 1:39 against true 0:10 / 0:33 / 0:55 / 1:15 / 1:39; intro and ending removed; detection took ~0.1 s. Q3/Q4 get 75 % because the teacher never says "the answer is" there.
+- **Real Hindi announcement video (7:55, no questions):** no question cues found → no false questions; the app says so and falls back to one low-confidence (30 %) clip.
+- **"Play" on a clip** plays exactly its ranges and stops at its end (Q2: 0:33.4 → 0:52.8).
+- **Not yet tested:** a real Hindi/Hinglish question-solving lecture (none available yet), and Claude detection live (only against a mocked endpoint).
+
+### W-015 · Fixed · Neighbouring clips could share ~0.15 s of audio
+- **Found by:** a Claude-detector test with questions one second apart.
+- **Cause:** the end padding of one clip and the start padding of the next both reached into the same short silence.
+- **Fix:** each side may use at most half of the silence (`src/analysis/refine.ts`). Applies to both detectors; test added.
+
+### W-014 · Fixed (process) · A test script acted in the user's own browser tab
+- **What happened:** the user was using the automated-test Chrome window to open the live site. A test script that fell back to "any open tab" dropped a test file into the user's tab, which showed "This file is not a video format…". No project or data was changed.
+- **Fix:** tests now run in a separate Chrome profile on another debugging port, and the helper only attaches to `localhost:5173` tabs.
+- **Data note:** the user's two transcripts of their Hindi announcement video sit in that test profile. They were used locally to check the detector and are **not** committed (the repo is public).
+
+### W-013 · Fixed · A mid-video "bye" made the last 3 minutes count as the ending
+- **Found by:** the real Hindi announcement transcript: a goodbye-like word at 5:00 of 7:55 marked 5:00–7:55 as the ending to remove.
+- **Fix:** a goodbye only counts as the ending when at most 45 s of speech follow it. Now the ending is 7:08–7:55. Test added.
+
+### W-012 · Fixed · The ending was detected a few words early, cutting the last answer
+- **Found by:** unit test on the test lecture ("The answer is 6 hours. That is all for today" → ending started at "6").
+- **Cause:** the goodbye cue was searched in 6-word chunks and the chunk's first word was used as the start.
+- **Fix:** match on the full text and map to the exact word where the cue begins.
+
+---
+
 ## W2 — Voice note → clip settings (2026-12-01)
 
 Tested in Chrome 158 with Chrome's fake microphone playing a 17 s English TTS voice note: record → speech-to-text → settings worked; the same WAV via upload also worked and put "add background music" under "Not handled automatically". Typed/corrected Hinglish: all 8 settings read correctly. Claude interpretation tested only against a mocked Anthropic endpoint (no API key on this PC); **not yet tested live**. Hindi voice notes not yet tested with real speech.

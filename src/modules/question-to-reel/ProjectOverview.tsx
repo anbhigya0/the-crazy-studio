@@ -7,6 +7,8 @@ import { formatBytes, formatDuration } from '../../lib/format'
 import type { OpenState } from './QuestionToReel'
 import TranscribeStep from './TranscribeStep'
 import VoiceNoteStep from './VoiceNoteStep'
+import AnalyseStep from './AnalyseStep'
+import type { Range } from '../../analysis/types'
 
 interface Props {
   open: OpenState
@@ -37,10 +39,47 @@ export default function ProjectOverview({ open, db, onClose }: Props) {
   }
 
   const seek = (t: number) => {
+    stopClip()
     const v = videoRef.current
     if (!v) return
     v.currentTime = t
     v.play().catch(() => {})
+  }
+
+  // Play one clip exactly as it will be exported: its ranges in order, skipping removed pauses.
+  const [playingId, setPlayingId] = useState<string | null>(null)
+  const clipPlayback = useRef<{ ranges: Range[]; i: number; raf: number } | null>(null)
+  const stopClip = () => {
+    if (clipPlayback.current) cancelAnimationFrame(clipPlayback.current.raf)
+    clipPlayback.current = null
+    setPlayingId(null)
+  }
+  const playClip = (ranges: Range[], id: string) => {
+    const v = videoRef.current
+    if (!v || !ranges.length) return
+    stopClip()
+    const state = { ranges, i: 0, raf: 0 }
+    clipPlayback.current = state
+    setPlayingId(id)
+    v.currentTime = ranges[0].start
+    v.play().catch(() => {})
+    v.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    const tick = () => {
+      if (clipPlayback.current !== state) return
+      const r = state.ranges[state.i]
+      if (v.currentTime >= r.end) {
+        if (state.i + 1 < state.ranges.length) {
+          state.i++
+          v.currentTime = state.ranges[state.i].start
+        } else {
+          v.pause()
+          stopClip()
+          return
+        }
+      }
+      state.raf = requestAnimationFrame(tick)
+    }
+    state.raf = requestAnimationFrame(tick)
   }
 
   const warnings = useMemo(() => checkVideo(info, file.size, /Mobi|Android|iPhone|iPad/.test(navigator.userAgent)).warnings, [info, file])
@@ -100,7 +139,9 @@ export default function ProjectOverview({ open, db, onClose }: Props) {
 
       <VoiceNoteStep project={project} db={db} onProjectChange={setProject} />
 
-      <p className="muted next">Next step: automatic question detection (coming in W3).</p>
+      <AnalyseStep project={project} db={db} onProjectChange={setProject} onPlayClip={playClip} playingId={playingId} />
+
+      <p className="muted next">Next step: review, adjust and approve each clip (coming in W4).</p>
     </div>
   )
 }

@@ -7,7 +7,7 @@ import ProjectOverview from './ProjectOverview'
 const STEPS = [
   { label: 'Upload video', phase: '' },
   { label: 'Voice note', phase: '' },
-  { label: 'Analyse', phase: 'W3' },
+  { label: 'Analyse', phase: '' },
   { label: 'Review clips', phase: 'W4' },
   { label: 'Export all', phase: 'W5' }
 ]

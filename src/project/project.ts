@@ -1,6 +1,7 @@
 import type { VideoInfo } from '../media/videoInfo'
 import type { Transcript } from '../transcribe/transcript'
 import type { InterpretedSettings } from '../settings/clipSettings'
+import type { Analysis } from '../analysis/types'
 
 export const PROJECT_SCHEMA_VERSION = 1
 
@@ -32,7 +33,8 @@ export interface Project {
   voiceNote: VoiceNote | null
   /** Clipping settings interpreted from the voice note and adjusted by the user (W2). */
   settings: InterpretedSettings | null
-  analysis: unknown | null
+  /** Detected question clips (W3), reviewed in W4. */
+  analysis: Analysis | null
 }
 
 export interface VoiceNote {

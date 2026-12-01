@@ -10,7 +10,7 @@ First module: **Question to Reel** (in progress).
 | W0 | Website, device check, open video + preview, saved projects | Done |
 | W1 | Speech-to-text (Whisper in the browser, GPU or CPU, word timestamps) | Done — Hindi test pending |
 | W2 | Voice note (record/upload/type) → clipping settings (offline rules, optional Claude) | Done — live Claude + Hindi voice test pending |
-| W3 | Automatic question detection and timestamps | |
+| W3 | Automatic question detection and timestamps (offline cues, optional Claude) | Done — real Hindi lecture test pending |
 | W4 | Review screen (preview, approve/reject, adjust) | |
 | W5 | Export All: 1080×1920 MP4s + Premiere XML | |
 
@@ -47,6 +47,7 @@ src/
   media/          reading video info and extracting 16 kHz audio (Mediabunny), picking files, blob URLs
   transcribe/     Whisper in a Web Worker (Transformers.js): models, 30 s windows, word-timed transcript
   settings/       clip settings schema, offline Hindi/Hinglish/English rule parser, optional Claude interpreter
+  analysis/       question detection (spoken cues or Claude), intro/ending, clip boundaries, padding, pauses, limits
   project/        projects saved in the browser (IndexedDB)
   export/         timeline model shared by the MP4 and Premiere XML exporters
   modules/question-to-reel/   the workflow screens

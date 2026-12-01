@@ -152,6 +152,25 @@ h3 { font-size: 15px; margin: 20px 0 10px; display: flex; align-items: center; g
 .notes strong { display: block; margin-bottom: 4px; }
 .notes ul { margin: 0; padding-left: 18px; }
 
+/* Analyse */
+.results { margin-top: 14px; }
+.summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; }
+.clips { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.clip { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; background: var(--bg); }
+.clip.playing { border-color: var(--accent); }
+.clip-head { display: flex; align-items: center; gap: 10px; }
+.qnum { flex: none; font-weight: 700; color: var(--accent); min-width: 34px; }
+.clip-title { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+button.small-btn { min-height: 34px; padding: 4px 12px; font-size: 14px; flex: none; }
+.clip-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 6px 0 0 44px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.conf { font-weight: 600; }
+.conf-high { color: var(--ok); }
+.conf-medium { color: var(--warn); }
+.conf-low { color: var(--accent); }
+.reason { margin: 6px 0 0 44px; font-size: 13px; color: var(--muted); }
+.clip .note { margin: 6px 0 0 44px; font-size: 13px; }
+@media (max-width: 760px) { .clip-meta, .reason, .clip .note { margin-left: 0; } }
+
 /* Device check */
 .tier { display: grid; gap: 2px; padding: 12px 14px; border-radius: 10px; margin: 8px 0 14px; border: 1px solid var(--border); }
 .tier strong { font-size: 18px; }
