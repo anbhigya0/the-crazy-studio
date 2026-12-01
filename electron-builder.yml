@@ -1,0 +1,25 @@
+appId: com.thecrazystudio.app
+productName: THE CRAZY STUDIO
+directories:
+  output: dist
+  buildResources: build
+files:
+  - out/**
+  - package.json
+  - "!**/*.{ts,tsx,map}"
+# FFmpeg must live outside app.asar so it can be executed.
+asarUnpack:
+  - node_modules/ffmpeg-static/**
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  # Add build/icon.ico (256x256) to brand the installer and app.
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  perMachine: false
+  createDesktopShortcut: true
+  shortcutName: THE CRAZY STUDIO
+  artifactName: TheCrazyStudio-Setup-${version}.${ext}
+npmRebuild: false

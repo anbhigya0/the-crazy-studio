@@ -1,0 +1,60 @@
+# ── Dependencies and build output ─────────────────────────────
+node_modules/
+out/
+dist/
+*.log
+.DS_Store
+Thumbs.db
+
+# ── API keys and environment secrets ──────────────────────────
+.env
+.env.*
+!.env.example
+!.env.template
+*.pem
+*.key
+*.p12
+*.pfx
+secrets.json
+secrets.*.json
+credentials.json
+credentials.*.json
+.claude/settings.local.json
+
+# ── Video and audio files ─────────────────────────────────────
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.webm
+*.wav
+*.mp3
+*.m4a
+*.aac
+*.flac
+
+# ── Subtitles and timeline exports (generated per reel) ───────
+*.srt
+*.xml
+# XML/SRT checked in on purpose (exporter templates, test fixtures) stay tracked:
+!src/**/*.xml
+!src/**/*.srt
+!templates/**/*.xml
+!templates/**/*.srt
+
+# ── Local AI model files ──────────────────────────────────────
+*.onnx
+*.gguf
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+
+# ── Uploaded, exported and working media folders (project root only) ──
+/uploads/
+/exports/
+/renders/
+/media/
+/models/
+/cache/
+/temp/
