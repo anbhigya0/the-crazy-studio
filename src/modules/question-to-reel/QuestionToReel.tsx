@@ -8,7 +8,7 @@ const STEPS = [
   { label: 'Upload video', phase: '' },
   { label: 'Voice note', phase: '' },
   { label: 'Analyse', phase: '' },
-  { label: 'Review clips', phase: 'W4' },
+  { label: 'Review clips', phase: '' },
   { label: 'Export all', phase: 'W5' }
 ]
 

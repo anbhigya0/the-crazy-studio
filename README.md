@@ -11,7 +11,7 @@ First module: **Question to Reel** (in progress).
 | W1 | Speech-to-text (Whisper in the browser, GPU or CPU, word timestamps) | Done — Hindi test pending |
 | W2 | Voice note (record/upload/type) → clipping settings (offline rules, optional Claude) | Done — live Claude + Hindi voice test pending |
 | W3 | Automatic question detection and timestamps (offline cues, optional Claude) | Done — real Hindi lecture test pending |
-| W4 | Review screen (preview, approve/reject, adjust) | |
+| W4 | Review screen (per-clip preview, approve/reject, drag or nudge boundaries) | Done — phone touch test pending |
 | W5 | Export All: 1080×1920 MP4s + Premiere XML | |
 
 ## Browsers

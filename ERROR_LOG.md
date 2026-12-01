@@ -7,6 +7,19 @@ Status: **Fixed** · **Workaround** · **Open** · **Note** (decision or risk, n
 
 ---
 
+## W4 — Review: approve, reject, adjust (2026-12-01)
+
+Tested in Chrome 158 with real mouse and keyboard input (CDP `Input.dispatch*`) on the 5-question test lecture:
+- "Approve the sure ones (≥ 80 %)" approved 3 clips at once; Approve/Reject toggles; tally "4 approved · 1 rejected · 0 to review".
+- Start −0.5 s nudge: 0:54.9 → 0:54.4 (snapped off words); "adjusted" badge and reason note shown.
+- Dragging the end handle 3 s right stopped at 1:14.6 where Q4 starts (clips may not overlap). After rejecting Q4 the same drag moved exactly +3.0 s (1:13.7 → 1:16.7). Shift+← on the start handle moved −1 s.
+- Statuses and edited boundaries survived a reload (IndexedDB); "Undo my changes" restored the detected boundaries.
+- Layout checked at 1200 px and 390 px (phone) width.
+
+No new errors in this phase. Touch dragging on a real phone is not yet tested (handles use pointer events with `touch-action: none`).
+
+---
+
 ## W3 — Automatic question detection (2026-12-01)
 
 Results:

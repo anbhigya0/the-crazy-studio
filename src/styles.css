@@ -171,6 +171,39 @@ button.small-btn { min-height: 34px; padding: 4px 12px; font-size: 14px; flex: n
 .clip .note { margin: 6px 0 0 44px; font-size: 13px; }
 @media (max-width: 760px) { .clip-meta, .reason, .clip .note { margin-left: 0; } }
 
+/* Review */
+.review-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; }
+.review-bar .actions { margin: 0; }
+.tally { font-size: 14px; }
+.clip.status-approved { border-color: #3ecf8e80; }
+.clip.status-rejected { opacity: 0.55; }
+.clip.status-rejected .clip-title { text-decoration: line-through; }
+.clip-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 0 44px; }
+button.approve, button.reject { border-radius: 10px; padding: 4px 12px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); cursor: pointer; }
+button.approve.on { background: var(--ok); border-color: var(--ok); color: #06210f; font-weight: 600; }
+button.reject.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.editor { margin: 12px 0 0 44px; display: grid; gap: 12px; }
+.editor-video { width: 100%; max-height: 360px; background: #000; border-radius: 8px; }
+.boundary { user-select: none; }
+.bbar { position: relative; height: 44px; background: var(--panel-2); border-radius: 8px; cursor: pointer; touch-action: none; }
+.bword { position: absolute; top: 16px; height: 12px; background: #ffffff2e; border-radius: 2px; }
+.bregion { position: absolute; top: 0; bottom: 0; background: #ff4d6d33; border-top: 2px solid var(--accent); border-bottom: 2px solid var(--accent); }
+.bplayhead { position: absolute; top: -4px; bottom: -4px; width: 2px; background: #fff; transform: translateX(-1px); pointer-events: none; }
+.handle {
+  position: absolute; top: -6px; bottom: -6px; width: 18px; transform: translateX(-9px); border-radius: 6px;
+  background: var(--accent); border: 2px solid #fff; cursor: ew-resize; touch-action: none; padding: 0;
+}
+.handle:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.bscale { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 4px; font-variant-numeric: tabular-nums; }
+.edges { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.edge { display: grid; gap: 4px; align-content: start; }
+.edge .muted { margin: 0; overflow-wrap: anywhere; }
+.nudges { display: flex; flex-wrap: wrap; gap: 6px; }
+@media (max-width: 760px) {
+  .clip-actions, .editor { margin-left: 0; }
+  .edges { grid-template-columns: 1fr; }
+}
+
 /* Device check */
 .tier { display: grid; gap: 2px; padding: 12px 14px; border-radius: 10px; margin: 8px 0 14px; border: 1px solid var(--border); }
 .tier strong { font-size: 18px; }

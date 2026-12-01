@@ -24,6 +24,10 @@ export interface ClipCandidate {
   detection_reason: string
   warnings: string[]
   status: 'pending' | 'approved' | 'rejected'
+  /** True once the user moved its start or end. */
+  edited?: boolean
+  /** The boundaries as detected, so the user can go back to them. */
+  detected?: { start_time: number; end_time: number; ranges: Range[]; duration: number; transcript: string }
 }
 
 export interface Analysis {

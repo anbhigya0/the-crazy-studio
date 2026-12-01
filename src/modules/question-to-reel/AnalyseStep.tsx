@@ -1,21 +1,24 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { detectWithRules } from '../../analysis/detectRules'
+import { allWords } from '../../analysis/edit'
 import type { Analysis, ClipCandidate, Range } from '../../analysis/types'
 import type { Project } from '../../project/project'
 import type { ProjectDb } from '../../project/projectDb'
 import { DEFAULT_SETTINGS } from '../../settings/clipSettings'
 import { loadApiKey } from '../../settings/claudeKey'
+import ClipEditor from './ClipEditor'
 
 interface Props {
   project: Project
+  file: File
   db: ProjectDb
   onProjectChange(p: Project): void
   onPlayClip(ranges: Range[], id: string): void
   playingId: string | null
 }
 
-/** W3: find every question in the transcript and compute its clip boundaries automatically. */
-export default function AnalyseStep({ project, db, onProjectChange, onPlayClip, playingId }: Props) {
+/** W3 + W4: find every question automatically, then review, adjust and approve each clip. */
+export default function AnalyseStep({ project, file, db, onProjectChange, onPlayClip, playingId }: Props) {
   const [busy, setBusy] = useState<'rules' | 'claude' | null>(null)
   const [error, setError] = useState<string | null>(null)
   const transcript = project.transcript
@@ -23,7 +26,7 @@ export default function AnalyseStep({ project, db, onProjectChange, onPlayClip, 
   const analysis = project.analysis
   const hasKey = !!loadApiKey()
 
-  const save = async (a: Analysis) => {
+  const saveAnalysis = async (a: Analysis) => {
     const next = { ...project, analysis: a }
     await db.put(next)
     onProjectChange(next)
@@ -31,16 +34,18 @@ export default function AnalyseStep({ project, db, onProjectChange, onPlayClip, 
 
   const run = async (engine: 'rules' | 'claude') => {
     if (!transcript) return
+    const reviewed = analysis?.clips.some((c) => c.status !== 'pending' || c.edited)
+    if (reviewed && !confirm('Finding the questions again replaces your approvals and adjustments. Continue?')) return
     setError(null)
     setBusy(engine)
     try {
       if (engine === 'rules') {
-        await save(detectWithRules(transcript, settings))
+        await saveAnalysis(detectWithRules(transcript, settings))
       } else {
         const key = loadApiKey()?.key
         if (!key) throw new Error('Add your Anthropic API key in the voice-note step first.')
         const { detectWithClaude } = await import('../../analysis/detectClaude')
-        await save(await detectWithClaude(transcript, settings, key))
+        await saveAnalysis(await detectWithClaude(transcript, settings, key))
       }
     } catch (e) {
       setError((e as Error).message)
@@ -61,7 +66,7 @@ export default function AnalyseStep({ project, db, onProjectChange, onPlayClip, 
             {!project.settings && ' No voice note yet, so default settings are used.'}
           </p>
           <div className="actions left wrap">
-            <button className="primary" onClick={() => run('rules')} disabled={!!busy}>
+            <button className={analysis ? 'secondary' : 'primary'} onClick={() => run('rules')} disabled={!!busy}>
               {busy === 'rules' ? 'Finding…' : analysis ? 'Find again' : 'Find questions'}
             </button>
             {hasKey && (
@@ -79,13 +84,55 @@ export default function AnalyseStep({ project, db, onProjectChange, onPlayClip, 
         </p>
       )}
 
-      {analysis && !busy && <Results analysis={analysis} onPlayClip={onPlayClip} playingId={playingId} />}
+      {analysis && !busy && transcript && (
+        <Review
+          analysis={analysis}
+          file={file}
+          duration={transcript.durationSec}
+          words={allWords(transcript.segments)}
+          onChange={saveAnalysis}
+          onPlayClip={onPlayClip}
+          playingId={playingId}
+        />
+      )}
     </section>
   )
 }
 
-function Results({ analysis, onPlayClip, playingId }: { analysis: Analysis; onPlayClip(r: Range[], id: string): void; playingId: string | null }) {
+function Review({
+  analysis,
+  file,
+  duration,
+  words,
+  onChange,
+  onPlayClip,
+  playingId
+}: {
+  analysis: Analysis
+  file: File
+  duration: number
+  words: ReturnType<typeof allWords>
+  onChange(a: Analysis): void
+  onPlayClip(r: Range[], id: string): void
+  playingId: string | null
+}) {
   const { clips, intro, outro, notes } = analysis
+  const [open, setOpen] = useState<string | null>(null)
+  const counts = useMemo(
+    () => ({
+      approved: clips.filter((c) => c.status === 'approved').length,
+      rejected: clips.filter((c) => c.status === 'rejected').length,
+      pending: clips.filter((c) => c.status === 'pending').length
+    }),
+    [clips]
+  )
+
+  const update = (clip: ClipCandidate) => onChange({ ...analysis, clips: clips.map((c) => (c.id === clip.id ? clip : c)) })
+  const setStatus = (id: string, status: ClipCandidate['status']) => onChange({ ...analysis, clips: clips.map((c) => (c.id === id ? { ...c, status } : c)) })
+  const approveWhere = (pred: (c: ClipCandidate) => boolean) =>
+    onChange({ ...analysis, clips: clips.map((c) => (c.status === 'pending' && pred(c) ? { ...c, status: 'approved' } : c)) })
+  const sureCount = clips.filter((c) => c.status === 'pending' && c.confidence >= 0.8).length
+
   return (
     <div className="results">
       <p className="summary">
@@ -111,20 +158,54 @@ function Results({ analysis, onPlayClip, playingId }: { analysis: Analysis; onPl
           ))}
         </ul>
       )}
-      <p className="muted small">Automatic detection can be wrong. Play each clip; review and adjust come in the next step.</p>
+
+      <div className="review-bar">
+        <span className="tally">
+          <span className="yes">{counts.approved} approved</span> · <span className="no">{counts.rejected} rejected</span> · {counts.pending} to review
+        </span>
+        <div className="actions left wrap">
+          {sureCount > 0 && (
+            <button className="secondary small-btn" onClick={() => approveWhere((c) => c.confidence >= 0.8)}>
+              Approve the {sureCount} sure ones (≥ 80 %)
+            </button>
+          )}
+          {counts.pending > 0 && (
+            <button className="secondary small-btn" onClick={() => approveWhere(() => true)}>
+              Approve all remaining
+            </button>
+          )}
+        </div>
+      </div>
+      <p className="muted small">Automatic detection can be wrong. Play each clip, adjust its start or end if needed, then approve or reject it.</p>
+
       <ol className="clips">
         {clips.map((c) => (
-          <ClipRow key={c.id} clip={c} playing={playingId === c.id} onPlay={() => onPlayClip(c.ranges, c.id)} />
+          <li key={c.id} className={`clip status-${c.status}${playingId === c.id ? ' playing' : ''}`}>
+            <ClipSummary clip={c} onPlay={() => onPlayClip(c.ranges, c.id)} />
+            <div className="clip-actions">
+              <button className={`small-btn ${c.status === 'approved' ? 'approve on' : 'approve'}`} aria-pressed={c.status === 'approved'} onClick={() => setStatus(c.id, c.status === 'approved' ? 'pending' : 'approved')}>
+                ✓ {c.status === 'approved' ? 'Approved' : 'Approve'}
+              </button>
+              <button className={`small-btn ${c.status === 'rejected' ? 'reject on' : 'reject'}`} aria-pressed={c.status === 'rejected'} onClick={() => setStatus(c.id, c.status === 'rejected' ? 'pending' : 'rejected')}>
+                ✕ {c.status === 'rejected' ? 'Rejected' : 'Reject'}
+              </button>
+              <button className="secondary small-btn" aria-expanded={open === c.id} onClick={() => setOpen(open === c.id ? null : c.id)}>
+                {open === c.id ? 'Close editor' : 'Adjust start / end'}
+              </button>
+              {c.edited && <span className="badge">adjusted</span>}
+            </div>
+            {open === c.id && <ClipEditor clip={c} clips={clips} file={file} words={words} settings={analysis.settings} duration={duration} onUpdate={update} />}
+          </li>
         ))}
       </ol>
     </div>
   )
 }
 
-function ClipRow({ clip, playing, onPlay }: { clip: ClipCandidate; playing: boolean; onPlay(): void }) {
+function ClipSummary({ clip, onPlay }: { clip: ClipCandidate; onPlay(): void }) {
   const level = clip.confidence >= 0.8 ? 'high' : clip.confidence >= 0.6 ? 'medium' : 'low'
   return (
-    <li className={`clip${playing ? ' playing' : ''}`}>
+    <>
       <div className="clip-head">
         <span className="qnum">Q{clip.question_number}</span>
         <span className="clip-title">{clip.question_title}</span>
@@ -148,7 +229,7 @@ function ClipRow({ clip, playing, onPlay }: { clip: ClipCandidate; playing: bool
           {w}
         </p>
       ))}
-    </li>
+    </>
   )
 }
 
