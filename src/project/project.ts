@@ -1,5 +1,6 @@
 import type { VideoInfo } from '../media/videoInfo'
 import type { Transcript } from '../transcribe/transcript'
+import type { InterpretedSettings } from '../settings/clipSettings'
 
 export const PROJECT_SCHEMA_VERSION = 1
 
@@ -27,9 +28,21 @@ export interface Project {
   fileHandle?: FileSystemFileHandle
   /** Speech-to-text of the source video (W1). Missing in projects saved before W1. */
   transcript?: Transcript | null
-  voiceNote: unknown | null
-  settings: unknown | null
+  /** The teacher's spoken clipping instructions (W2). */
+  voiceNote: VoiceNote | null
+  /** Clipping settings interpreted from the voice note and adjusted by the user (W2). */
+  settings: InterpretedSettings | null
   analysis: unknown | null
+}
+
+export interface VoiceNote {
+  audio: Blob
+  mimeType: string
+  name: string
+  source: 'recorded' | 'uploaded' | 'typed'
+  createdAt: string
+  /** What the teacher said, as recognised (and possibly corrected by hand). */
+  text: string | null
 }
 
 /** File-name-safe slug; keeps letters of any script (Hindi included). */

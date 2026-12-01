@@ -96,7 +96,12 @@ button.icon { width: 40px; background: var(--bg); border: 1px solid var(--border
 /* Speech to text */
 .step-panel { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--border); }
 .form-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 8px; }
-.form-row label { display: grid; gap: 4px; flex: 1 1 220px; font-size: 14px; color: var(--muted); }
+.form-row label { display: grid; gap: 4px; flex: 1 1 220px; font-size: 14px; color: var(--muted); align-content: start; }
+button.link {
+  background: none; border: none; padding: 6px 2px; color: var(--accent); text-decoration: underline;
+  text-underline-offset: 3px; cursor: pointer; font: inherit; font-size: 14px; align-self: center;
+}
+button.link:disabled { color: var(--muted); }
 select {
   font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border);
   border-radius: 8px; padding: 9px 10px; min-height: 42px; max-width: 100%;
@@ -119,6 +124,33 @@ select {
 .segments li.active button { background: #ff4d6d1f; }
 .segments .time { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 13px; min-width: 42px; }
 .segments .text { overflow-wrap: anywhere; }
+
+/* Voice note + settings */
+h3 { font-size: 15px; margin: 20px 0 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.badge { font-size: 12px; font-weight: 500; color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 1px 8px; }
+.actions.wrap { flex-wrap: wrap; }
+.recording { border-color: #ff4d6d66; }
+.rec-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); margin-right: 6px; animation: pulse 1s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.3; } }
+.rec-dot.idle { background: #fff; animation: none; }
+.voice-player { width: 100%; margin-top: 12px; }
+.instruction { margin-top: 12px; }
+.block-field { display: grid; gap: 4px; font-size: 14px; color: var(--muted); margin-top: 8px; }
+.block-field textarea, .block-field input, .claude-key input[type='password'], .inline-field input {
+  font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; width: 100%;
+}
+.inline-field { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: 13px; margin-left: 28px; }
+.inline-field input { width: 70px; padding: 4px 6px; }
+.toggles { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 8px; }
+.toggles li { display: flex; flex-direction: column; gap: 2px; }
+.toggles label, .check { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 15px; }
+.toggles input[type='checkbox'], .check input { width: 18px; height: 18px; accent-color: var(--accent); }
+.why { font-size: 12px; color: var(--muted); margin-left: 28px; overflow-wrap: anywhere; }
+.form-row label .why { margin-left: 0; }
+.claude-key { display: grid; gap: 8px; width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 10px; }
+.claude-key p { margin: 0; }
+.notes strong { display: block; margin-bottom: 4px; }
+.notes ul { margin: 0; padding-left: 18px; }
 
 /* Device check */
 .tier { display: grid; gap: 2px; padding: 12px 14px; border-radius: 10px; margin: 8px 0 14px; border: 1px solid var(--border); }

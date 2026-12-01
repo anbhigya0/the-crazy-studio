@@ -7,6 +7,26 @@ Status: **Fixed** · **Workaround** · **Open** · **Note** (decision or risk, n
 
 ---
 
+## W2 — Voice note → clip settings (2026-12-01)
+
+Tested in Chrome 158 with Chrome's fake microphone playing a 17 s English TTS voice note: record → speech-to-text → settings worked; the same WAV via upload also worked and put "add background music" under "Not handled automatically". Typed/corrected Hinglish: all 8 settings read correctly. Claude interpretation tested only against a mocked Anthropic endpoint (no API key on this PC); **not yet tested live**. Hindi voice notes not yet tested with real speech.
+
+### W-011 · Note · The Claude SDK added ~400 KB to the page
+- **Fix:** the SDK is in its own file (`claudeInterpreter-*.js`, 86 KB gzipped) and only downloads when someone presses "Improve with Claude". Key storage lives in `src/settings/claudeKey.ts` without the SDK.
+
+### W-010 · Fixed · A Claude refusal would have shown a confusing JSON error
+- **Found by:** unit test with a mocked refusal response.
+- **Cause:** the SDK's `messages.parse()` tries to parse the (empty) answer as JSON and throws before `stop_reason` can be checked.
+- **Fix:** use `messages.create()` with the same structured-output format, check `stop_reason` (`refusal`, `max_tokens`) first, then validate the JSON with the Zod schema.
+- **Also learned:** `@anthropic-ai/sdk` 1.15 sends the API key as `Authorization: Bearer …` (not `x-api-key`) and adds `anthropic-dangerous-direct-browser-access: true` for browser use.
+
+### W-009 · Fixed · "subtitle lagana" was read as "no subtitles"
+- **Found by:** the browser test with typed Hinglish.
+- **Cause:** the negation "na" (as in "na lagana") matched inside "laga**na**".
+- **Fix:** short words (na, mat, no, me, q…) now only match as whole words, with word edges that also work for Devanagari vowel signs. Tests added for "lagana", "mat lagana", "na lagana" and "time" ≠ "me".
+
+---
+
 ## W1 — Speech to text (2026-12-01)
 
 Measured in Chrome 158 on this PC (Intel Iris Xe via WebGPU — see W-002), 2:05 English TTS test lecture:
@@ -53,6 +73,8 @@ Entries E-001…E-013 below belong to the desktop version (kept on the `desktop-
 - **Seen in:** Chrome 158 and Edge 158 on this PC — `requestAdapter({ powerPreference: 'high-performance' })` still returned the Intel Iris Xe (gen-12lp).
 - **Cause:** on Windows the browser runs on the GPU Windows assigns it; the page cannot switch.
 - **Workaround:** the Device check tells Windows users with an Intel adapter how to set the browser to “High performance” (Settings → System → Display → Graphics). The app still requests the high-performance adapter where the browser honours it.
+- **Applied on this PC (2026-12-01, at the user's request):** Chrome set to `GpuPreference=2;` under `HKCU\Software\Microsoft\DirectX\UserGpuPreferences` (the same value the Settings page writes). After a Chrome restart WebGPU reports "nvidia ampere".
+- **Effect:** large-v3-turbo on the 2:05 English test went from 82 s (1.5× real time, Intel) to **21 s (5.9× real time, RTX 3050)** — about 4× faster. The first real Hindi video (7:55) took 12:58 on Intel (0.6× real time; Hindi needs ~3–4× more decoder steps than English).
 
 ### W-001 · Note · Browser support is uneven (checked 2026-12-01)
 - Firefox: no AAC encoding in WebCodecs → WebAssembly AAC encoder planned.

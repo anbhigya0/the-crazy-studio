@@ -6,7 +6,7 @@ import ProjectOverview from './ProjectOverview'
 
 const STEPS = [
   { label: 'Upload video', phase: '' },
-  { label: 'Voice note', phase: 'W2' },
+  { label: 'Voice note', phase: '' },
   { label: 'Analyse', phase: 'W3' },
   { label: 'Review clips', phase: 'W4' },
   { label: 'Export all', phase: 'W5' }
@@ -32,7 +32,7 @@ export default function QuestionToReel() {
       <h1>Question to Reel</h1>
       <ol className="steps">
         {STEPS.map((s, i) => (
-          <li key={s.label} className={i === 0 ? 'current' : 'later'}>
+          <li key={s.label} className={!s.phase ? 'current' : 'later'}>
             <span className="step-num">{i + 1}</span>
             {s.label}
             {s.phase && <span className="soon">{s.phase}</span>}

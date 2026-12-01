@@ -6,6 +6,7 @@ import type { Project } from '../../project/project'
 import { formatBytes, formatDuration } from '../../lib/format'
 import type { OpenState } from './QuestionToReel'
 import TranscribeStep from './TranscribeStep'
+import VoiceNoteStep from './VoiceNoteStep'
 
 interface Props {
   open: OpenState
@@ -97,7 +98,9 @@ export default function ProjectOverview({ open, db, onClose }: Props) {
 
       <TranscribeStep project={project} file={file} db={db} onProjectChange={setProject} onSeek={seek} currentTime={currentTime} />
 
-      <p className="muted next">Next step: record or upload your voice note (coming in W2).</p>
+      <VoiceNoteStep project={project} db={db} onProjectChange={setProject} />
+
+      <p className="muted next">Next step: automatic question detection (coming in W3).</p>
     </div>
   )
 }
