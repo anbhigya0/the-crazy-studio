@@ -1,9 +1,11 @@
-import { useMemo, useRef } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { checkVideo } from '../../media/videoInfo'
 import { objectUrlFor, releaseObjectUrl } from '../../media/objectUrl'
 import type { ProjectDb } from '../../project/projectDb'
+import type { Project } from '../../project/project'
 import { formatBytes, formatDuration } from '../../lib/format'
 import type { OpenState } from './QuestionToReel'
+import TranscribeStep from './TranscribeStep'
 
 interface Props {
   open: OpenState
@@ -11,13 +13,15 @@ interface Props {
   onClose(): void
 }
 
-/** Shows the loaded video. The voice-note step (W2) continues from here. */
-export default function ProjectOverview({ open, onClose }: Props) {
-  const { project, file } = open
+/** The loaded video, its details, and the speech-to-text step. The voice-note step (W2) continues from here. */
+export default function ProjectOverview({ open, db, onClose }: Props) {
+  const { file } = open
+  const [project, setProject] = useState<Project>(open.project)
   const info = project.source.info
   // A blob URL plays the local file directly; seeking works in every browser.
   const url = objectUrlFor(file)
   const videoRef = useRef<HTMLVideoElement>(null)
+  const [currentTime, setCurrentTime] = useState(0)
 
   const close = () => {
     // Detach the player first, then free the URL, so nothing reads a revoked URL.
@@ -29,6 +33,13 @@ export default function ProjectOverview({ open, onClose }: Props) {
     }
     releaseObjectUrl(file)
     onClose()
+  }
+
+  const seek = (t: number) => {
+    const v = videoRef.current
+    if (!v) return
+    v.currentTime = t
+    v.play().catch(() => {})
   }
 
   const warnings = useMemo(() => checkVideo(info, file.size, /Mobi|Android|iPhone|iPad/.test(navigator.userAgent)).warnings, [info, file])
@@ -51,7 +62,15 @@ export default function ProjectOverview({ open, onClose }: Props) {
       )}
 
       <div className="project-body">
-        <video ref={videoRef} className="preview" src={url} controls playsInline preload="metadata" />
+        <video
+          ref={videoRef}
+          className="preview"
+          src={url}
+          controls
+          playsInline
+          preload="metadata"
+          onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+        />
         <dl className="facts">
           <dt>Duration</dt>
           <dd>{formatDuration(info.durationSec)}</dd>
@@ -75,6 +94,9 @@ export default function ProjectOverview({ open, onClose }: Props) {
           <dd className="path">{project.source.name}</dd>
         </dl>
       </div>
+
+      <TranscribeStep project={project} file={file} db={db} onProjectChange={setProject} onSeek={seek} currentTime={currentTime} />
+
       <p className="muted next">Next step: record or upload your voice note (coming in W2).</p>
     </div>
   )

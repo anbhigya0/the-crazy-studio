@@ -1,4 +1,5 @@
 import type { VideoInfo } from '../media/videoInfo'
+import type { Transcript } from '../transcribe/transcript'
 
 export const PROJECT_SCHEMA_VERSION = 1
 
@@ -24,6 +25,8 @@ export interface Project {
    * Other browsers ask the user to pick the file again.
    */
   fileHandle?: FileSystemFileHandle
+  /** Speech-to-text of the source video (W1). Missing in projects saved before W1. */
+  transcript?: Transcript | null
   voiceNote: unknown | null
   settings: unknown | null
   analysis: unknown | null

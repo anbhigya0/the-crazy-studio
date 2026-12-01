@@ -93,6 +93,33 @@ button.icon { width: 40px; background: var(--bg); border: 1px solid var(--border
 .notes { margin: 0 0 14px; padding: 10px 14px 10px 30px; background: #f5b74e14; border: 1px solid #f5b74e40; border-radius: 10px; color: var(--warn); font-size: 14px; }
 .notes li + li { margin-top: 4px; }
 
+/* Speech to text */
+.step-panel { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--border); }
+.form-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 8px; }
+.form-row label { display: grid; gap: 4px; flex: 1 1 220px; font-size: 14px; color: var(--muted); }
+select {
+  font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border);
+  border-radius: 8px; padding: 9px 10px; min-height: 42px; max-width: 100%;
+}
+.actions.left { justify-content: flex-start; }
+.progress-box { display: grid; gap: 8px; padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); }
+.progress-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+.progress-box progress { width: 100%; height: 10px; accent-color: var(--accent); }
+.progress-box button { justify-self: start; }
+.progress-box p { margin: 0; }
+.note { color: var(--warn); font-size: 14px; }
+.transcript { margin-top: 14px; }
+.segments { list-style: none; margin: 0; padding: 0; max-height: 420px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; }
+.segments li + li { border-top: 1px solid var(--border); }
+.segments button {
+  width: 100%; display: flex; gap: 12px; align-items: baseline; text-align: left; background: none; border: none;
+  color: var(--text); padding: 8px 12px; cursor: pointer; font-size: 15px;
+}
+.segments button:hover { background: var(--panel-2); }
+.segments li.active button { background: #ff4d6d1f; }
+.segments .time { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 13px; min-width: 42px; }
+.segments .text { overflow-wrap: anywhere; }
+
 /* Device check */
 .tier { display: grid; gap: 2px; padding: 12px 14px; border-radius: 10px; margin: 8px 0 14px; border: 1px solid var(--border); }
 .tier strong { font-size: 18px; }

@@ -7,6 +7,26 @@ Status: **Fixed** · **Workaround** · **Open** · **Note** (decision or risk, n
 
 ---
 
+## W1 — Speech to text (2026-12-01)
+
+Measured in Chrome 158 on this PC (Intel Iris Xe via WebGPU — see W-002), 2:05 English TTS test lecture:
+
+| Model | One-time download | Transcription | Speed |
+|---|---|---|---|
+| Whisper base (timestamped) | 113 MB, ~25 s | 31 s | 4.0× real time |
+| Whisper large-v3-turbo (timestamped, q4f16) | ~540 MB, ~2 min | 82 s | 1.5× real time |
+
+Both found all five "Question number …" lines at the right times (0:10, 0:33, 0:55, 1:15, 1:39). Cached model load: 2.7 s. Cancel: stops within ~2 s. **Not yet tested on real Hindi/Hinglish speech** (no Hindi TTS voice on this PC; waiting for a real lecture video).
+
+### W-008 · Fixed · "Downloading speech model…" shown when the model came from the cache
+- **Cause:** Transformers.js reports file progress for cached files too.
+- **Fix:** the message now says "Loading speech model… (downloaded only the first time)".
+
+### W-007 · Note · The speech engine adds a 25.6 MB WebAssembly file to the build
+- `ort-wasm-simd-threaded.asyncify.wasm` (6.8 MB gzipped) is part of ONNX Runtime. It is only fetched when speech-to-text starts, not on page load. Within GitHub Pages limits.
+
+---
+
 ## W0 — Website foundation (2026-12-01)
 
 The project switched from an Electron desktop app to a website that runs entirely in the browser.
